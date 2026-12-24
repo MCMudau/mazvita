@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Something for you</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 24px 48px;
+    background: radial-gradient(circle at 50% 30%, #17493d, #0b2822 55%, #061a16) fixed;
+    color: #fbf1dd;
+    font-family: Georgia, "Times New Roman", serif;
+    text-align: center;
+  }
+  canvas { width: min(86vw, 360px, 48vh); aspect-ratio: 1 / 1.15; display: block; }
+  button {
+    margin-top: 20px;
+    padding: 15px 30px;
+    border: 0;
+    border-radius: 999px;
+    background: #f3c25b;
+    color: #12322a;
+    font: bold 18px Georgia, serif;
+    cursor: pointer;
+  }
+  button:hover { background: #ffd67c; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  #message { max-width: 460px; }
+  h1 {
+    margin: 16px 0 20px;
+    font-size: clamp(36px, 10vw, 56px);
+    font-weight: normal;
+    font-style: italic;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  #name { color: #f3c25b; }
+  #message p { font-size: 19px; line-height: 1.6; margin-bottom: 14px; }
+  #message > * { animation: rise 1s ease both; }
+  #message > :nth-child(1) { animation-delay: 1.4s; }
+  #message > :nth-child(2) { animation-delay: 2.4s; }
+  #message > :nth-child(3) { animation-delay: 3.6s; }
+  #message > :nth-child(4) { animation-delay: 4.8s; }
+  #message > :nth-child(5) { animation-delay: 6s; }
+  [hidden] { display: none !important; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @media (prefers-reduced-motion: reduce) {
+    #message > * { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="tree" role="img" aria-label="A Christmas tree made of lights"></canvas>
+
+  <button id="switch" type="button">Turn on the lights</button>
+
+  <main id="message" tabindex="-1" style="outline: none" hidden>
+    <!-- EDIT YOUR MESSAGE HERE -->
+    <h1>Merry Christmas, <span id="name"></span></h1>
+    <p>I could have sent you a normal text, but this felt better, though weired, but i do whatever i want, lol. So you get your own tree.</p>
+    <p>I hope your day is full of good food, loud laughter and people who make you smile.</p>
+    <p>And once the leftovers are gone, I'd love for us to start our forever.</p>
+    <p>Comeon, stabilize Muthusi, ive never stopped thinking of you and me as one entity since we met</p>
+    <p>Come on dude, you'll love the living shit out of it.</p>
+    <p>I'll treat you good, forever, okay well not forever but, to the best of my abilities.</p>
+    <p>Oh yea, and merry christmas</p>
+    <p></p>
+    <p>Warm reagards</p>
+    <p>MC.Mudau</p>
+  </main>
+
+<script>
+  // CHANGE HER NAME HERE
+  const HER_NAME = "Chelsea";
+
+  document.getElementById("name").textContent = HER_NAME;
+
+  const canvas = document.getElementById("tree");
+  const ctx = canvas.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const colours = ["#f3c25b", "#ff6b57", "#fff3d6", "#6fd3a8", "#f3c25b"];
+  const W = 360, H = 414, COUNT = 230;
+  let litAt = null;
+
+  function resize() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * ratio;
+    canvas.height = H * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (still) draw(performance.now());
+  }
+
+  function drawStar(on) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 7 : 17;
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      ctx.lineTo(W / 2 + Math.cos(a) * r, 34 + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.globalAlpha = on ? 1 : 0.25;
+    ctx.fillStyle = on ? "#ffd97a" : "#8fb5a8";
+    ctx.shadowColor = "#ffd97a";
+    ctx.shadowBlur = on ? 30 : 0;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  function draw(now) {
+    ctx.clearRect(0, 0, W, H);
+    // The lights climb from the bottom of the tree to the star.
+    const progress = litAt === null ? 0 : still ? 1.1 : (now - litAt) / 1600;
+    const turn = still ? 0 : now / 3500;
+
+    for (let i = 0; i < COUNT; i++) {
+      const t = i / COUNT;                       // 0 = top, 1 = bottom
+      const angle = Math.sqrt(t) * 52 + turn;
+      const radius = 6 + t * 140;
+      const depth = Math.sin(angle);             // -1 = back, 1 = front
+      const x = W / 2 + Math.cos(angle) * radius;
+      const y = 58 + t * 305 + depth * radius * 0.16;
+      const on = progress > 1 - t;
+      const twinkle = still ? 1 : 0.8 + 0.2 * Math.sin(now / 300 + i * 2.4);
+      const size = 2.3 + depth * 0.9;
+
+      ctx.fillStyle = on ? colours[i % colours.length] : "#8fb5a8";
+      if (on) {
+        ctx.globalAlpha = 0.16 * twinkle;
+        ctx.beginPath();
+        ctx.arc(x, y, size * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = on ? (0.68 + depth * 0.3) * twinkle : 0.25;
+      ctx.beginPath();
+      ctx.arc(x, y, size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    drawStar(progress >= 1);
+    ctx.globalAlpha = 1;
+    if (!still) requestAnimationFrame(draw);
+  }
+
+  document.getElementById("switch").addEventListener("click", function () {
+    litAt = performance.now();
+    this.hidden = true;
+    const message = document.getElementById("message");
+    message.hidden = false;
+    message.focus({ preventScroll: true });
+    if (still) draw(litAt);
+  });
+
+  window.addEventListener("resize", resize);
+  resize();
+  if (!still) requestAnimationFrame(draw);
+</script>
+</body>
+</html>
